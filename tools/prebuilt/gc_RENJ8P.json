@@ -1,0 +1,14 @@
+{
+ "feature": "gc",
+ "title": "GameCube controller",
+ "region": "RENJ8P",
+ "ops": [
+  {
+   "t": "patch",
+   "addr": 2147506440,
+   "new": "00000100",
+   "orig": "00000000",
+   "note": "GameCube controller: switch on port 1 polling"
+  }
+ ]
+}
