@@ -105,3 +105,12 @@ polling approach comes from the [Barrel Blast Patch](https://github.com/Wii-Patc
 ## License
 
 MIT License. See [LICENSE](LICENSE) for details.
+
+Copyright (c) 2026 quatric
+
+
+---
+
+## Contact
+
+- Discord: https://discord.gg/GDsUqK498S
