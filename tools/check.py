@@ -3,9 +3,6 @@
 
   * every prebuilt feature loads, stays inside its window of the injected
     section, and its hook trampolines end where they should
-  * the committed codes/ and riivolution/ files are exactly what build.py
-    generates from the prebuilt data
-  * Gecko output parses back into the same operations
 
     python3 tools/check.py
 """
@@ -15,7 +12,6 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import build
 import features
 from layout import CAVE_BASE, CAVE_LIMIT, WINDOWS
 from ops import Hook, Patch, b_insn
@@ -57,13 +53,6 @@ def main():
                     check(CAVE_BASE <= op.tramp and op.tramp + n <= CAVE_LIMIT, 'trampoline outside the injected section')
                 elif isinstance(op, Patch):
                     check(len(op.new) == len(op.orig), '%s/%s: patch size mismatch at 0x%08X' % (name, region, op.addr))
-    # committed outputs are current
-    root = os.path.join(HERE, '..')
-    for region in REGIONS:
-        ini = build.gecko_ini(region)
-        check(open(os.path.join(root, 'codes', region + '.ini')).read() == ini, 'codes/%s.ini is stale (run tools/build.py)' % region)
-        check(open(os.path.join(root, 'riivolution', region + '.xml')).read() == build.riivolution_xml(region),
-              'riivolution/%s.xml is stale (run tools/build.py)' % region)
     print('FAILED: %d' % len(fail) if fail else 'ok: all checks passed')
     sys.exit(1 if fail else 0)
 

@@ -6,7 +6,7 @@ game believe a Wii Remote with a Nunchuk is attached and feeds it your pad's but
 Works on the USA (`RENE8P`), European (`RENP8P`) and Japanese (`RENJ8P`, *Sonic to Ankoku no Kishi*) releases.
 
 The patch is applied to your own copy of the game: drop a clean `.wbfs` or `.iso` onto the patcher and play the
-result on a Wii (USB loader) or in Dolphin. Gecko codes and Riivolution patches are also included.
+result on a Wii (USB loader) or in Dolphin.
 
 ![Sonic and the Black Knight](assets/logo.png)
 
@@ -76,11 +76,6 @@ Needs [wit](https://wit.wiimm.de/) (Wiimms ISO Tool) on your `PATH` for disc ima
   release's retail `main.dol` (`tools/verify.py`). These releases have not been booted yet, and none of
   this has been tried on a real console.
 
-## Gecko Codes & Riivolution
-
-- **Gecko codes**: ready-to-use codes for Dolphin (`codes/*.ini`) and USB loaders (`codes/*.txt`).
-- **Riivolution**: one XML patch per release in `riivolution/`.
-
 ## How it works
 
 See [docs/TECHNICAL.md](docs/TECHNICAL.md) for the hooks and the memory layout.
@@ -92,7 +87,6 @@ found for each release by a masked signature search against the USA `main.dol`, 
 
 ```bash
 SBK_DOLS=/path/with/RENE8P.dol,RENP8P.dol,RENJ8P.dol python3 tools/gen_prebuilt.py
-python3 tools/build.py        # Gecko codes + Riivolution XML
 python3 tools/check.py        # consistency checks
 SBK_DOLS=/path/with/the/dols python3 tools/verify.py
 ```
