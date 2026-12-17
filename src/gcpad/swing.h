@@ -4,5 +4,4 @@
 #define SWING_UP     0x0004u
 #define SWING_DOWN   0x0008u
 #define KICK_BIT     0x0002u
-#define SWING_FRAMES 4         /* frames a swing's flags are held, as a flick would hold them */
-
+#define SWING_FRAMES 4 /* frames a swing's flags are held, as a flick would hold them */
