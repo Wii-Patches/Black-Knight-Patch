@@ -28,7 +28,7 @@ typedef signed char s8;
 
 #include "swing.h"
 
-#define R32(a) (*(volatile u32 *)(a))
+#define R32(a)    (*(volatile u32 *)(a))
 #define SI_OUT0   (0xCD006400u)
 #define SI_IN0H   (0xCD006404u)
 #define SI_IN0L   (0xCD006408u)
@@ -37,34 +37,34 @@ typedef signed char s8;
 #define SI_SR     (0xCD006438u)
 
 struct st {
-    u32 probe_tb;   /* last SIGetType */
-    u32 busy_tb;    /* when si:: was first seen busy (0 = idle) */
-    u8 norep;       /* consecutive frames with NOREP on port 1 */
-    u8 ours;        /* the last KPAD sample on channel 0 was ours */
-    u8 gc_on;       /* the GameCube controller feature is installed (set by a patch, not by code) */
+    u32 probe_tb; /* last SIGetType */
+    u32 busy_tb;  /* when si:: was first seen busy (0 = idle) */
+    u8 norep;     /* consecutive frames with NOREP on port 1 */
+    u8 ours;      /* the last KPAD sample on channel 0 was ours */
+    u8 gc_on;     /* the GameCube controller feature is installed (set by a patch, not by code) */
     u8 pad0;
-    u32 prev_btn;   /* Wii Remote buttons of the previous frame's sample */
-    u8 sw_t;        /* frames of sword swing flags still to send */
-    u8 nsw_t;       /* ... of kick flags */
-    u8 sw_prev;     /* last frame's requests (edge detection) */
+    u32 prev_btn; /* Wii Remote buttons of the previous frame's sample */
+    u8 sw_t;      /* frames of sword swing flags still to send */
+    u8 nsw_t;     /* ... of kick flags */
+    u8 sw_prev;   /* last frame's requests (edge detection) */
     u8 nsw_prev;
-    u8 alt;         /* alternates left / right sword swings */
-    u8 req_sw;      /* what the sample hook last saw: sword, kick, stick */
+    u8 alt;    /* alternates left / right sword swings */
+    u8 req_sw; /* what the sample hook last saw: sword, kick, stick */
     u8 req_kick;
     s8 req_sx, req_sy;
-    u8 sw_bit;      /* the swing flag being sent for the sword / the kick */
+    u8 sw_bit; /* the swing flag being sent for the sword / the kick */
     u8 nsw_bit;
     u8 pad1[5];
-    u32 feed_h, feed_l;   /* test builds: the pad's response, written by a debugger (DEBUG_FEED) */
-    u32 vbtn;       /* extra bits for the game's own button word */
+    u32 feed_h, feed_l; /* test builds: the pad's response, written by a debugger (DEBUG_FEED) */
+    u32 vbtn;           /* extra bits for the game's own button word */
     u32 res;
-    u32 dbg_sw;     /* test builds: forced values */
+    u32 dbg_sw; /* test builds: forced values */
     u32 dbg_nsw;
     u32 dbg_vbtn;
-    u32 pad_ptr;    /* the game's pad state record, for debuggers */
-    u32 frames;     /* pad states built, for debuggers */
-    u32 acc_btn, acc_sw, acc_nsw;   /* test builds: every bit the game has produced since cleared */
-    u32 calls, last_cnt, last_idx, path;   /* test builds: what the sample hook saw */
+    u32 pad_ptr;                         /* the game's pad state record, for debuggers */
+    u32 frames;                          /* pad states built, for debuggers */
+    u32 acc_btn, acc_sw, acc_nsw;        /* test builds: every bit the game has produced since cleared */
+    u32 calls, last_cnt, last_idx, path; /* test builds: what the sample hook saw */
 };
 _Static_assert(__builtin_offsetof(struct st, feed_h) == 0x20, "feed_h must sit at STATE+0x20");
 _Static_assert(__builtin_offsetof(struct st, dbg_sw) == 0x30, "dbg_sw must sit at STATE+0x30");
@@ -83,15 +83,13 @@ static inline int gc_in(u32 *h, u32 *l)
 {
 #ifdef DEBUG_FEED
     /* test builds: the pad's response is written to STATE+0x20/0x24 by a debugger */
-    if (!R32(STATE + 0x20))
-        return 0;
+    if (!R32(STATE + 0x20)) return 0;
     *h = R32(STATE + 0x20);
     *l = R32(STATE + 0x24);
     return 1;
 #else
     u32 v = R32(SI_IN0H);
-    if ((v & 0x80000000u) || !(v & 0x00800000u))
-        return 0;
+    if ((v & 0x80000000u) || !(v & 0x00800000u)) return 0;
     *h = v;
     *l = R32(SI_IN0L);
     return 1;
@@ -131,15 +129,14 @@ static void do_poll(void)
         ST->norep = 0;
     }
 
-    R32(SI_OUT0) = 0x00400300u;                    /* poll command */
+    R32(SI_OUT0) = 0x00400300u;                      /* poll command */
     R32(SI_SR) = (sisr & 0x0F0F0F0Fu) | 0x80000000u; /* ack errors, latch OUT */
 
     type = types[0];
     confirmed = !(type & 0x80) && (type & 0x18000000u) == 0x08000000u;
-    mask = confirmed ? 0x88u : 0;                  /* EN0 + VBCPY0 */
+    mask = confirmed ? 0x88u : 0; /* EN0 + VBCPY0 */
     poll = R32(SI_POLL) & ~0xFFu;
-    if (!(poll & 0xFF00u))
-        poll |= 0x0100u;
+    if (!(poll & 0xFF00u)) poll |= 0x0100u;
     R32(SI_POLL) = poll | mask;
     /* si:: rewrites SIPOLL from its own shadow on every retrace */
     R32(SI_SHADOW) = (R32(SI_SHADOW) & ~0xFFu) | mask;
@@ -176,16 +173,16 @@ static void do_poll(void)
 #define WM_B     0x0400
 #define WM_A     0x0800
 #define WM_MINUS 0x1000
-#define WM_Z     0x2000          /* Nunchuk Z, in the same word */
-#define WM_C     0x4000          /* Nunchuk C */
+#define WM_Z     0x2000 /* Nunchuk Z, in the same word */
+#define WM_C     0x4000 /* Nunchuk C */
 #define WM_HOME  0x8000
 
 /* what the user is doing, independent of which pad it came from */
 struct vin {
-    u32 btn;        /* WM_* bits, Nunchuk Z and C included */
-    s32 sx, sy;     /* Nunchuk stick, -71..71 */
-    u32 swing;      /* sword */
-    u32 kick;       /* Nunchuk swing */
+    u32 btn;    /* WM_* bits, Nunchuk Z and C included */
+    s32 sx, sy; /* Nunchuk stick, -71..71 */
+    u32 swing;  /* sword */
+    u32 kick;   /* Nunchuk swing */
 };
 
 /* Classic Controller buttons as WPAD reports them */
@@ -211,13 +208,12 @@ struct vin {
  * (+0x13C) and, if the game gave it more room, a second run of slots at *(k+0x4BC) (count at
  * +0x4C0 -- the ring is that many slots longer than 16).  +0x13A is where the next sample goes,
  * +0x13B how many are queued. */
-#define SLOT 0x38
+#define SLOT        0x38
 #define RING_INLINE 16
 
 static inline u8 *slot(u8 *k, u32 i)
 {
-    if (i < RING_INLINE)
-        return k + 0x13C + i * SLOT;
+    if (i < RING_INLINE) return k + 0x13C + i * SLOT;
     return *(u8 **)(k + 0x4BC) + (i - RING_INLINE) * SLOT;
 }
 
@@ -251,11 +247,11 @@ static inline s32 cl_axis(s32 v)
 static __attribute__((noinline)) void fill_nunchuk(u8 *s, u32 buttons, s32 sx, s32 sy)
 {
     *(u16 *)(s + 0x00) = (u16)buttons;
-    s[0x28] = 1;                             /* extension: Nunchuk */
-    s[0x29] = 0;                             /* no extension error */
-    s[0x30] = (u8)(s8)sx;                    /* stick x */
-    s[0x31] = (u8)(s8)sy;                    /* stick y */
-    s[0x36] = 4;                             /* data format: buttons + accelerometer + extension */
+    s[0x28] = 1;          /* extension: Nunchuk */
+    s[0x29] = 0;          /* no extension error */
+    s[0x30] = (u8)(s8)sx; /* stick x */
+    s[0x31] = (u8)(s8)sy; /* stick y */
+    s[0x36] = 4;          /* data format: buttons + accelerometer + extension */
 }
 
 /* one fresh sample at ring slot i */
@@ -285,8 +281,7 @@ static __attribute__((noinline)) void gc_sample_locked(u8 *k, u32 chan, u32 h, u
 
     len = ring_len(k);
     idx = k[0x13A];
-    if (idx >= len)
-        idx = 0;
+    if (idx >= len) idx = 0;
     cnt = k[0x13B];
 #ifdef DEBUG_FEED
     ST->calls++;
@@ -300,7 +295,7 @@ static __attribute__((noinline)) void gc_sample_locked(u8 *k, u32 chan, u32 h, u
          * so a pad on its own has to top the ring up to two every frame: no sample queued (no
          * Wii Remote, dev type 0xFD), or just our own previous one showing through */
         u8 *blk = *(u8 **)(WPAD_TBL + chan * 4);
-        if (!have_gc || *(s32 *)(blk + 0x8BC) != -1) {      /* a Wii Remote is connected: it supplies the samples */
+        if (!have_gc || *(s32 *)(blk + 0x8BC) != -1) { /* a Wii Remote is connected: it supplies the samples */
 #ifdef DEBUG_FEED
             ST->path = 1 + (have_gc ? 2 : 0);
 #endif
@@ -325,8 +320,7 @@ static __attribute__((noinline)) void gc_sample_locked(u8 *k, u32 chan, u32 h, u
 real:
     /* real samples queued */
     ST->ours = 0;
-    if (cnt > len)
-        cnt = len;
+    if (cnt > len) cnt = len;
     for (i = 0; i < cnt; i++) {
         u8 *s = slot(k, (idx + len - cnt + i) % len);
         u32 ext = s[0x28];
@@ -334,14 +328,12 @@ real:
             /* a real Classic Controller: becomes the Nunchuk the game wants */
             cl_map(&v, s);
             fill_nunchuk(s, (*(u16 *)s & 0x1F1F & ~(WM_HOME | WM_PLUS | WM_MINUS)) | v.btn, v.sx, v.sy);
-            if (i == cnt - 1)
-                publish(&v);
+            if (i == cnt - 1) publish(&v);
         } else if ((ext == 0 || ext == 0xFD) && have_gc) {
             /* a bare Wii Remote: the pad becomes its Nunchuk */
             gc_map(&v, h, l);
             fill_nunchuk(s, *(u16 *)s | v.btn, v.sx, v.sy);
-            if (i == cnt - 1)
-                publish(&v);
+            if (i == cnt - 1) publish(&v);
         }
     }
 }
@@ -351,8 +343,7 @@ void gc_sample(u8 *k, u32 chan)
     u32 h = 0, l = 0, lvl;
     int have_gc;
 
-    if (chan)
-        return;
+    if (chan) return;
     have_gc = ST->gc_on && gc_in(&h, &l);
     lvl = ((u32 (*)(void))FN_OSDISABLE)();
     gc_sample_locked(k, chan, h, l, have_gc);
@@ -370,26 +361,20 @@ u32 gc_probe(u32 chan, u32 *type)
     u32 t;
     s32 status;
 
-    if (chan)
-        return 0;
+    if (chan) return 0;
     blk = *(u8 **)(WPAD_TBL + chan * 4);
     t = blk[0x8C1];
     status = *(s32 *)(blk + 0x8BC);
     if (status != -1 && t == 2) {
         /* a real Classic Controller: the sample hook turns it into a Nunchuk, so say so here too */
-        if (type)
-            *type = 1;
+        if (type) *type = 1;
         return 1;
     }
-    if (!ST->gc_on)
-        return 0;
-    do_poll();                      /* the game may probe before it ever reads a sample */
-    if (!gc_in(&h, &l))
-        return 0;
-    if (status != -1 && t == 1)
-        return 0;
-    if (type)
-        *type = 1;
+    if (!ST->gc_on) return 0;
+    do_poll(); /* the game may probe before it ever reads a sample */
+    if (!gc_in(&h, &l)) return 0;
+    if (status != -1 && t == 1) return 0;
+    if (type) *type = 1;
     return 1;
 }
 #endif
@@ -398,8 +383,7 @@ u32 gc_probe(u32 chan, u32 *type)
 /* PadState(...): r31 = the game's button word, 0xC(r1) / 8(r1) the swing flags, about to be stored */
 u32 gc_out(u32 chan, u32 btn, u32 *sw, u32 *nsw, u32 pad)
 {
-    if (chan)
-        return btn;
+    if (chan) return btn;
     ST->pad_ptr = pad;
     ST->frames++;
 

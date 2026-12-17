@@ -10,10 +10,11 @@ never touches (the DOL's first section starts at 0x80004000).  The first 0x20
 bytes are skipped: the word at 0x80001800 is overwritten by the OS early on.
 Each feature gets a fixed window so the patches can be combined freely.
 """
+
 CAVE_BASE = 0x80001820
 CAVE_LIMIT = 0x80003000
 
-CC_BASE = 0x80001820          # the pad bridge's hook trampolines (the GameCube feature adds none: it is one flag)
+CC_BASE = 0x80001820  # the pad bridge's hook trampolines (the GameCube feature adds none: it is one flag)
 CC_END = 0x80003000
 GC_BASE = CC_BASE
 GC_END = CC_BASE
@@ -23,4 +24,4 @@ GC_END = CC_BASE
 STATE = 0x80005900
 STATE_END = 0x80005A00
 
-WINDOWS = {'cc': (CC_BASE, CC_END), 'gc': (GC_BASE, GC_END)}
+WINDOWS = {"cc": (CC_BASE, CC_END), "gc": (GC_BASE, GC_END)}

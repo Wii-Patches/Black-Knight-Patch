@@ -5,12 +5,12 @@ static __attribute__((noinline)) void gc_map(struct vin *v, u32 h, u32 l)
 {
     u32 b = 0;
 
-    if (h & 0x01000000u) b |= WM_A;                 /* A: jump / confirm */
-    if (h & 0x02000000u) b |= WM_B;                 /* B: soul surge / lock on / back */
-    if (h & 0x10000000u) b |= WM_PLUS;              /* Start: pause */
-    if ((h & 0x00400000u) || ((l >> 8) & 0xFF) > 0x80) b |= WM_Z;   /* L: guard */
-    if ((h & 0x00200000u) || (l & 0xFF) > 0x80) b |= WM_C;          /* R: Nunchuk C */
-    if (h & 0x00100000u) b |= WM_HOME;              /* Z: HOME Menu */
+    if (h & 0x01000000u) b |= WM_A;                               /* A: jump / confirm */
+    if (h & 0x02000000u) b |= WM_B;                               /* B: soul surge / lock on / back */
+    if (h & 0x10000000u) b |= WM_PLUS;                            /* Start: pause */
+    if ((h & 0x00400000u) || ((l >> 8) & 0xFF) > 0x80) b |= WM_Z; /* L: guard */
+    if ((h & 0x00200000u) || (l & 0xFF) > 0x80) b |= WM_C;        /* R: Nunchuk C */
+    if (h & 0x00100000u) b |= WM_HOME;                            /* Z: HOME Menu */
     if (h & 0x00080000u) b |= WM_UP;
     if (h & 0x00040000u) b |= WM_DOWN;
     if (h & 0x00020000u) b |= WM_RIGHT;
@@ -19,7 +19,7 @@ static __attribute__((noinline)) void gc_map(struct vin *v, u32 h, u32 l)
     v->sx = gc_axis(h >> 8);
     v->sy = gc_axis(h);
     v->swing = (h & 0x04000000u) ? 1 : 0; /* X: sword */
-    v->kick = (h & 0x08000000u) ? 1 : 0;   /* Y: kick */
+    v->kick = (h & 0x08000000u) ? 1 : 0;  /* Y: kick */
 }
 
 /* real Classic Controller sample -> the same */
