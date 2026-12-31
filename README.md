@@ -100,7 +100,7 @@ polling approach comes from the [Barrel Blast Patch](https://github.com/Wii-Patc
 
 MIT License. See [LICENSE](LICENSE) for details.
 
-Copyright (c) 2026 quatric
+Copyright (c) 2026-2027 quatric
 
 
 ---
